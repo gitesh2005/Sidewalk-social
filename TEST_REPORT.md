@@ -32,6 +32,7 @@ No guarantee of bug-free software. Before submission, the candidate should revie
 
 ## Follow-up regression tests — live feed and credentials
 
-- 10 backend tests passed, 1 isolated MongoDB test skipped; 14 component tests passed; 14 Chromium tests passed (38 total). Vite production build passed.
+- 10 backend tests passed, 1 isolated MongoDB test skipped; 14 component tests passed; 15 Chromium tests passed (39 total). Vite production build passed.
 - Two isolated browser sessions against a shared simulated API automatically synchronized a new post, like/unlike and attributed comment, while preserving loaded older posts. No page reload. Foreground refresh runs every four seconds and on return to the tab.
 - Login accepts both email and case-insensitive username, including password-manager autofill. Server tests verify both identifiers, invalid password and unknown username, and malformed identifier rejection. Existing email login request format remains compatible.
+- Password visibility toggle verified on signup and login: initially masked, reveals and hides without changing the typed value or submitting the form.

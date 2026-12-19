@@ -179,3 +179,18 @@ test('login accepts saved username and submits it as the identifier',async({page
   await expect(page.getByRole('button',{name:'Sign out'})).toBeVisible();
   expect(calls.find(c=>c.path==='/auth/login').payload.identifier).toBe('Alice');
 });
+
+test('password eye toggles visibility without submitting on signup and login',async({page})=>{
+  const calls=await fake(page);await page.goto('/');
+  for(const mode of ['Join','Sign in']){
+    await page.getByRole('button',{name:mode,exact:true}).click();
+    const password=page.getByLabel('Password',{exact:true});await password.fill('example-secret-123');
+    await expect(password).toHaveAttribute('type','password');
+    await page.getByRole('button',{name:'Show password'}).click();
+    await expect(password).toHaveAttribute('type','text');await expect(password).toHaveValue('example-secret-123');
+    await page.getByRole('button',{name:'Hide password'}).click();
+    await expect(password).toHaveAttribute('type','password');await expect(password).toHaveValue('example-secret-123');
+    await page.getByRole('button',{name:'Close'}).click();
+  }
+  expect(calls.filter(c=>c.path.startsWith('/auth/')&&c.method==='POST')).toHaveLength(0);
+});
