@@ -19,8 +19,13 @@
 - Actual browser: `cd frontend && npx playwright install chromium && npm run test:browser` (optionally set PLAYWRIGHT_CHROMIUM_EXECUTABLE to a compatible locally installed Chromium binary).
 - Audit: `npm audit --omit=dev` in each folder.
 
-## Pending before submission
+## Hosted verification — December 19, 2026
 
-The optional real-MongoDB integration suite was skipped; local Mongo startup was blocked by this environment, and there is no isolated Atlas connection configured yet. Browser tests used a simulated API, not a live deployed database. The revised source is not yet pushed to a public repo or deployed. Confirm real MongoDB/Atlas persistence, HTTPS API, Render/Netlify CORS and actual live browser workflows before submission. No guarantee of bug-free software; the results above are the verified scope.
+- Frontend: [Netlify live](https://sidewalk-social.netlify.app/); production page loaded in Chromium and fetched actual database-backed feed.
+- Backend: [Render health](https://sidewalk-social-api.onrender.com/api/health), HTTP 200 and MongoDB ping succeeded. Free Render deployment and separate Atlas M0 cluster. CORS preflight and API response origin verified for Netlify.
+- Two synthetic accounts: signup, duplicate account rejection, login, incorrect password rejection, authenticated profile and unauthorized request rejection passed.
+- Seven synthetic posts: text-only, image-only, text+image, empty and invalid image rejection, cursor pagination without duplicate records, concurrent idempotent like, unlike, comment attribution and persistence all passed.
+- Atlas inspection confirmed exactly two collections, `users` and `posts`. Both synthetic accounts and all seven synthetic posts were removed afterward; a targeted recheck found zero remaining test records. No user data was deleted.
+- The local optional MongoDB-specific test runner remained skipped due to local Mongo startup restrictions, but the equivalent workflow was verified against hosted Render + Atlas via HTTPS. Browser component and headless browser suites used simulated HTTP responses; live browser page load and real HTTP smoke checks were performed separately.
 
-In a throwaway isolated Atlas test database, the included backend integration test exercises two accounts, three post modes, feed pagination, idempotent likes, comments, and exactly two collections. Run it only with dedicated TEST_MONGODB_URI, and a fresh TEST_MONGODB_DB named sidewalk_test_... . It refuses a nonempty database, cleans up its test database on completion, and must not use production credentials.
+No guarantee of bug-free software. Before submission, the candidate should review the UI and source code, make sure it fits the assignment requirements, understand the design decisions, and follow the employer's disclosure requirements. The application is hosted on free infrastructure; Render may take time to wake after inactivity.
