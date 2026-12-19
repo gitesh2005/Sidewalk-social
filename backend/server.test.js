@@ -78,6 +78,13 @@ test('login rejects invalid credentials and returns sanitized account for valid 
  await call('/auth/login',400,{email:alice.email,password:1});
  const session=await call('/auth/login',200,{email:'ALICE@EXAMPLE.TEST',password:alice.password});
  assert.deepEqual(await call('/me',200,undefined,session.token),session.user);
+ const viaUsername=await call('/auth/login',200,{identifier:'ALICE',password:alice.password});
+ assert.deepEqual(viaUsername.user,session.user);
+ const viaEmail=await call('/auth/login',200,{identifier:'alice@example.test',password:alice.password});
+ assert.deepEqual(viaEmail.user,session.user);
+ await call('/auth/login',401,{identifier:'Alice',password:'wrong-password'});
+ await call('/auth/login',401,{identifier:'Unknown',password:alice.password});
+ await call('/auth/login',400,{identifier:{$ne:null},password:alice.password});
  assert.equal((await call('/health',200)).ok,true);
 });
 test('protected routes reject absent, expired and wrong-issuer tokens',async(t)=>{

@@ -20,6 +20,7 @@ Use a new repository and include only this source folder, not credentials. Conne
 - MongoDB collections: users (unique email and case-insensitive handle, salted scrypt password hash), posts (author username, optional text and image, embedded likes and comments with their authors). Feed never returns email, hashes or salts.
 - ObjectId cursor pagination, 6 posts per page. Post images are bounded and embedded in posts to avoid a third collection or object storage; a larger deployment should move media out of MongoDB.
 - Likes use an atomic database predicate to avoid duplicate likes. Comments are capped at 200 per post and likes at 2,000. React shows a reversible optimistic like and updates a comment upon server confirmation without reloading.
+- While the feed is visible, it synchronizes with the server every four seconds and refreshes on focus. New posts and updated interactions appear without manual reload. Existing accounts can sign in with their email or case-insensitive username; password managers can autofill the same identifier.
 - Session bearer token expires after 4 hours and is stored only in the current tab's sessionStorage. Frontend renders user text as text. The API validates length/format, checks photo media headers and applies request limits.
 - This is a demo, not a production moderation system. Use demo email addresses and non-sensitive photos only; usernames, posts, photos and comments are public.
 

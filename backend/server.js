@@ -66,11 +66,12 @@ export function createApp(db,{secret,origin='http://localhost:5173',proxy=false}
     res.status(201).json(issue(u));
   });
   app.post('/api/auth/login',authLimit,async(req,res)=>{
-    const email=clean(req.body?.email,254).toLowerCase(),password=req.body?.password;
-    if(!email||email.length>254||typeof password!=='string'||password.length>128)throw fail(400,'Enter a valid email and password.');
-    const u=await users.findOne({email});
+    const identifier=clean(req.body?.identifier??req.body?.email,254).toLowerCase(),password=req.body?.password;
+    const isEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier),isHandle=/^[a-z0-9_]{3,24}$/.test(identifier);
+    if(identifier.length>254||(!isEmail&&!isHandle)||typeof password!=='string'||password.length<1||password.length>128)throw fail(400,'Enter a valid email or username and password.');
+    const u=await users.findOne(isEmail?{email:identifier}:{handle:identifier});
     const derived=await hash(password,u?.salt??'00000000000000000000000000000000');
-    if(!u||!timingSafeEqual(derived,Buffer.from(u.hash,'hex')))throw fail(401,'Email or password is incorrect.');
+    if(!u||!timingSafeEqual(derived,Buffer.from(u.hash,'hex')))throw fail(401,'Email, username or password is incorrect.');
     res.json(issue(u));
   });
   app.get('/api/me',mustAuth,(req,res)=>res.json(profile(req.user)));

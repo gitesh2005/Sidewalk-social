@@ -30,7 +30,7 @@ const signin=()=>sessionStorage.setItem('sidewalk',JSON.stringify(session));
 async function login(signup=false){
  fireEvent.click(button(signup?'Join':'Sign in'));const dialog=screen.getByRole('dialog');
  if(signup)fireEvent.change(within(dialog).getByLabelText('Username'),{target:{value:'Alice'}});
- fireEvent.change(within(dialog).getByLabelText('Email'),{target:{value:'alice@example.test'}});
+ fireEvent.change(within(dialog).getByLabelText(signup?'Email':'Email or username',{exact:true}),{target:{value:'alice@example.test'}});
  fireEvent.change(within(dialog).getByLabelText('Password'),{target:{value:'password123'}});
  fireEvent.submit(dialog.querySelector('form'));
 }
@@ -48,4 +48,27 @@ it('feed failure has a working retry',async()=>{mockApi({posts:[make(1,'Recovere
 it('malformed feed caught instead of crashing',async()=>{mockApi({badFeed:true});render(<App/>);await screen.findByText('Invalid feed response. Try again.',{exact:false});});
 it('corrupt saved session and expired token never crash the page',async()=>{mockApi({expired:true});signin();let r=render(<App/>);await screen.findByRole('button',{name:'Join'});expect(sessionStorage.getItem('sidewalk')).toBeNull();r.unmount();sessionStorage.setItem('sidewalk','{"bad":true}');render(<App/>);expect(button('Join')).toBeTruthy();expect(sessionStorage.getItem('sidewalk')).toBeNull();});
 it('untrusted post body rendered as inert text',async()=>{const evil='<img src=x onerror=alert(1)>';mockApi({posts:[make(1,evil)]});const {container}=render(<App/>);await screen.findByText(evil);expect(container.querySelector('img[src=x]')).toBeNull();});
+});
+
+it('refreshes a second session from shared server state without remounting and retains older posts',async()=>{
+ const initial=[make(8,'Original'),make(7,'Second')];
+ const older=[make(6,'Previously loaded')];
+ const mock=mockApi({posts:initial,older});
+ const original=mock.getMockImplementation();
+ let changed=false;
+ mock.mockImplementation(async(url,options)=>{
+   if(changed&&options.method==='GET'&&url.endsWith('/posts'))return {ok:true,status:200,json:async()=>({items:[make(9,'New from another browser'),make(8,'Original',{likes:['Bob'],comments:[{id:'c',username:'Bob',text:'External comment'}]}),make(7,'Second')],next:'cursor'})};
+   return original(url,options);
+ });
+ render(<App/>);await screen.findByText('Original');
+ fireEvent.click(button('Load older posts'));await screen.findByText('Previously loaded');
+ changed=true;
+ // Focus restoration triggers the same refresh used by the recurring 4-second timer.
+ fireEvent(window,new Event('focus'));
+ await screen.findByText('New from another browser');expect(screen.getByText('Previously loaded')).toBeTruthy();
+ const card=screen.getByText('Original').closest('article');
+ expect(within(card).getByRole('button',{name:/Like · 1/})).toBeTruthy();
+ fireEvent.click(within(card).getByRole('button',{name:/Comments · 1/}));
+ expect(within(card).getByText('External comment')).toBeTruthy();
+ expect(within(card).getByText('@Bob')).toBeTruthy();
 });

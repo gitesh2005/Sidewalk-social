@@ -29,3 +29,9 @@
 - The local optional MongoDB-specific test runner remained skipped due to local Mongo startup restrictions, but the equivalent workflow was verified against hosted Render + Atlas via HTTPS. Browser component and headless browser suites used simulated HTTP responses; live browser page load and real HTTP smoke checks were performed separately.
 
 No guarantee of bug-free software. Before submission, the candidate should review the UI and source code, make sure it fits the assignment requirements, understand the design decisions, and follow the employer's disclosure requirements. The application is hosted on free infrastructure; Render may take time to wake after inactivity.
+
+## Follow-up regression tests — live feed and credentials
+
+- 10 backend tests passed, 1 isolated MongoDB test skipped; 14 component tests passed; 14 Chromium tests passed (38 total). Vite production build passed.
+- Two isolated browser sessions against a shared simulated API automatically synchronized a new post, like/unlike and attributed comment, while preserving loaded older posts. No page reload. Foreground refresh runs every four seconds and on return to the tab.
+- Login accepts both email and case-insensitive username, including password-manager autofill. Server tests verify both identifiers, invalid password and unknown username, and malformed identifier rejection. Existing email login request format remains compatible.
